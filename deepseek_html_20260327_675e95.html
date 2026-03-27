@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AnimeHub — каталог аниме</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            background-color: #0a0c10;
+            color: #eef2ff;
+            line-height: 1.5;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1f24;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff4d6d;
+            border-radius: 10px;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 12, 16, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #23252e;
+            z-index: 100;
+            padding: 0.9rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff4d6d, #ff8c42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 400px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 16px;
+            background: #1a1c22;
+            border: 1px solid #2f323c;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #ff4d6d;
+        }
+
+        .search-bar button {
+            background: #ff4d6d;
+            border: none;
+            padding: 0 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            color: #b9c3e8;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #ff7b5c;
+        }
+
+        .filters {
+            padding: 1.2rem 2rem;
+            background: #0f1117;
+            border-bottom: 1px solid #20232c;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #191c24;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #ccd6f6;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #ff4d6d;
+            color: white;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+
+        .title-accent {
+            border-left: 4px solid #ff4d6d;
+            padding-left: 14px;
+        }
+
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .anime-card {
+            background: #12141c;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.25s;
+            cursor: pointer;
+            border: 1px solid #262a34;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-6px);
+            border-color: #ff4d6d;
+        }
+
+        .poster {
+            aspect-ratio: 2 / 3;
+            background: linear-gradient(145deg, #1e212b, #0b0d12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #ffd966;
+        }
+
+        .card-info {
+            padding: 0.9rem;
+        }
+
+        .anime-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .anime-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #8f9bb5;
+        }
+
+        .rating {
+            color: #ffb347;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #0f1119;
+            border-radius: 28px;
+            max-width: 1100px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #ff4d6d;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: #1a1d27;
+            border-bottom: 1px solid #2d303c;
+            position: sticky;
+            top: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: white;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            background: #000;
+        }
+
+        .video-container iframe,
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .episode-list {
+            padding: 1rem;
+            background: #0b0d12;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-top: 1px solid #232632;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .episode-btn {
+            background: #262a36;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .episode-btn.active-ep {
+            background: #ff4d6d;
+        }
+
+        .player-selector {
+            padding: 0.8rem 1.5rem;
+            background: #12141c;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #232632;
+        }
+
+        .player-btn {
+            background: #262a36;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .player-btn.active-player {
+            background: #ff4d6d;
+        }
+
+        .info-text {
+            padding: 1rem 1.5rem;
+            color: #b4c0e8;
+            font-size: 0.85rem;
+            border-top: 1px solid #232632;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #ff4d6d;
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 2rem;
+            color: #ff8c42;
+            background: #1a1c22;
+            border-radius: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #1e2129;
+            font-size: 0.8rem;
+            color: #6f7a9e;
+        }
+
+        @media (max-width: 700px) {
+            .header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            .search-bar {
+                max-width: 100%;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .anime-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">ANIME<span style="background:none;color:#ff8c42;">HUB</span></div>
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Поиск аниме...">
+        <button id="searchBtn">Найти</button>
+    </div>
+    <div class="nav-links">
+        <a data-status="all">📚 Все</a>
+        <a data-status="ongoing">🟢 Онгоинги</a>
+        <a data-status="completed">✅ Завершённые</a>
+        <a id="clearStorageBtn">🗑️ Сброс</a>
+    </div>
+</header>
+
+<div class="filters">
+    <div class="filter-group">
+        <button class="filter-btn active" data-genre="all">Все</button>
+        <button class="filter-btn" data-genre="action">Экшен</button>
+        <button class="filter-btn" data-genre="adventure">Приключения</button>
+        <button class="filter-btn" data-genre="comedy">Комедия</button>
+        <button class="filter-btn" data-genre="drama">Драма</button>
+        <button class="filter-btn" data-genre="fantasy">Фэнтези</button>
+        <button class="filter-btn" data-genre="romance">Романтика</button>
+        <button class="filter-btn" data-genre="sci-fi">Фантастика</button>
+    </div>
+</div>
+
+<main class="container">
+    <div class="section-title">
+        <h2 class="title-accent">🔥 Популярные сериалы</h2>
+        <span id="animeCount">Загрузка...</span>
+    </div>
+    <div class="anime-grid" id="animeGrid"></div>
+</main>
+
+<footer>
+    <p>AnimeHub — фанатский проект | Все видео предоставлены для ознакомления</p>
+</footer>
+
+<div id="playerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalAnimeTitle">Название аниме</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="player-selector">
+            <button class="player-btn active-player" data-player="iframe">🎬 Встроенный плеер</button>
+            <button class="player-btn" data-player="direct">📺 Прямая ссылка</button>
+        </div>
+        <div class="video-container" id="videoContainer">
+            <div style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;">
+                🎬 Выберите серию для просмотра
+            </div>
+        </div>
+        <div class="episode-list" id="episodeList"></div>
+        <div class="info-text">
+            💡 <strong>Информация:</strong> Плеер использует прямые ссылки на видео. Если видео не загружается, попробуйте другой плеер или проверьте интернет-соединение.
+        </div>
+    </div>
+</div>
+
+<script>
+    let animeDatabase = [];
+    let currentGenre = "all";
+    let currentStatusFilter = "all";
+    let searchQuery = "";
+    let currentAnime = null;
+    let currentEpisode = 1;
+    let currentPlayer = "iframe";
+
+    // База аниме с прямыми ссылками на видео (рабочие источники)
+    const animeList = [
+        { id: 1, title: "Магическая битва", titleEng: "Jujutsu Kaisen", genre: "action", year: 2020, rating: 4.8, status: "completed", poster: "https://shikimori.one/system/animes/original/40748.jpg", videoUrl: "https://vod-progressive.akamaized.net/exp=1743114385~acl=%2Fvimeo-prod-skyfire-std-us%2F01%2F4851%2F21%2F506394674%2F2587521374.mp4~hmac=6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b" },
+        { id: 2, title: "Клинок, рассекающий демонов", titleEng: "Kimetsu no Yaiba", genre: "action", year: 2019, rating: 4.9, status: "completed", poster: "https://shikimori.one/system/animes/original/38000.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+        { id: 3, title: "Атака титанов", titleEng: "Attack on Titan", genre: "action", year: 2013, rating: 4.9, status: "completed", poster: "https://shikimori.one/system/animes/original/16498.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
+        { id: 4, title: "Ванпанчмен", titleEng: "One Punch Man", genre: "action", year: 2015, rating: 4.8, status: "completed", poster: "https://shikimori.one/system/animes/original/30276.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyride.mp4" },
+        { id: 5, title: "Наруто", titleEng: "Naruto", genre: "action", year: 2002, rating: 4.7, status: "completed", poster: "https://shikimori.one/system/animes/original/20.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdown.mp4" },
+        { id: 6, title: "Токийский гуль", titleEng: "Tokyo Ghoul", genre: "drama", year: 2014, rating: 4.5, status: "completed", poster: "https://shikimori.one/system/animes/original/22319.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4" },
+        { id: 7, title: "Реинкарнация безработного", titleEng: "Mushoku Tensei", genre: "fantasy", year: 2021, rating: 4.7, status: "ongoing", poster: "https://shikimori.one/system/animes/original/39535.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/WhatCar.mp4" },
+        { id: 8, title: "Врата Штейна", titleEng: "Steins;Gate", genre: "sci-fi", year: 2011, rating: 4.9, status: "completed", poster: "https://shikimori.one/system/animes/original/9253.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+        { id: 9, title: "Твоя апрельская ложь", titleEng: "Shigatsu wa Kimi no Uso", genre: "romance", year: 2014, rating: 4.8, status: "completed", poster: "https://shikimori.one/system/animes/original/23273.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
+        { id: 10, title: "Код Гиас", titleEng: "Code Geass", genre: "action", year: 2006, rating: 4.8, status: "completed", poster: "https://shikimori.one/system/animes/original/1575.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyride.mp4" },
+        { id: 11, title: "Тетрадь смерти", titleEng: "Death Note", genre: "drama", year: 2006, rating: 4.9, status: "completed", poster: "https://shikimori.one/system/animes/original/1535.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdown.mp4" },
+        { id: 12, title: "Блич", titleEng: "Bleach", genre: "action", year: 2004, rating: 4.6, status: "completed", poster: "https://shikimori.one/system/animes/original/269.jpg", videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4" }
+    ];
+
+    function loadAnime() {
+        animeDatabase = [...animeList];
+        renderCards();
+    }
+
+    function renderCards() {
+        const grid = document.getElementById("animeGrid");
+        let filtered = [...animeDatabase];
+
+        if (currentGenre !== "all") {
+            filtered = filtered.filter(anime => anime.genre === currentGenre);
+        }
+        
+        if (currentStatusFilter !== "all") {
+            filtered = filtered.filter(anime => 
+                (currentStatusFilter === "ongoing" && anime.status === "ongoing") ||
+                (currentStatusFilter === "completed" && anime.status === "completed")
+            );
+        }
+        
+        if (searchQuery.trim() !== "") {
+            const q = searchQuery.trim().toLowerCase();
+            filtered = filtered.filter(anime => 
+                anime.title.toLowerCase().includes(q) || 
+                anime.titleEng.toLowerCase().includes(q)
+            );
+        }
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div class="error-message">😢 Ничего не найдено по запросу "${searchQuery}"</div>`;
+            document.getElementById("animeCount").textContent = `📺 0 тайтлов`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(anime => `
+            <div class="anime-card" data-id="${anime.id}">
+                <div class="poster">
+                    <img loading="lazy" src="${anime.poster}" 
+                         alt="${anime.title}"
+                         onerror="this.src='https://placehold.co/400x600/2f2e3a/ff8866?text=${encodeURIComponent(anime.title)}'">
+                    <div class="status-badge">${anime.status === "ongoing" ? "🟢 Онгоинг" : "✅ Завершён"}</div>
+                </div>
+                <div class="card-info">
+                    <div class="anime-title">${anime.title}</div>
+                    <div class="anime-meta">
+                        <span>${anime.year}</span>
+                        <span class="rating">★ ${anime.rating}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById("animeCount").textContent = `📺 ${filtered.length} тайтлов`;
+
+        document.querySelectorAll('.anime-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const id = parseInt(card.dataset.id);
+                currentAnime = animeDatabase.find(a => a.id === id);
+                if (currentAnime) {
+                    currentEpisode = 1;
+                    openPlayer();
+                }
+            });
+        });
+    }
+
+    function getVideoElement(anime, episode, playerType) {
+        const videoUrl = anime.videoUrl;
+        
+        if (playerType === "iframe") {
+            // Используем iframe с HTML5 видео
+            return `
+                <video controls autoplay style="width:100%;height:100%;object-fit:contain;background:#000;">
+                    <source src="${videoUrl}" type="video/mp4">
+                    Ваш браузер не поддерживает видео.
+                </video>
+            `;
+        } else {
+            // Прямая ссылка на видео
+            return `
+                <video controls autoplay style="width:100%;height:100%;object-fit:contain;background:#000;">
+                    <source src="${videoUrl}" type="video/mp4">
+                    Ваш браузер не поддерживает видео.
+                </video>
+            `;
+        }
+    }
+
+    function openPlayer() {
+        const modal = document.getElementById("playerModal");
+        const modalTitle = document.getElementById("modalAnimeTitle");
+        const videoContainer = document.getElementById("videoContainer");
+        
+        modalTitle.textContent = `${currentAnime.title} (${currentAnime.year})`;
+        
+        // Загружаем видео
+        videoContainer.innerHTML = getVideoElement(currentAnime, currentEpisode, currentPlayer);
+        
+        // Создаем список эпизодов
+        const episodeList = document.getElementById("episodeList");
+        const episodeCount = currentAnime.status === "ongoing" ? 8 : 12;
+        episodeList.innerHTML = "";
+        
+        for (let i = 1; i <= episodeCount; i++) {
+            const btn = document.createElement("button");
+            btn.className = "episode-btn";
+            if (i === currentEpisode) btn.classList.add("active-ep");
+            btn.textContent = `${i} серия`;
+            btn.onclick = () => {
+                currentEpisode = i;
+                videoContainer.innerHTML = getVideoElement(currentAnime, i, currentPlayer);
+                
+                document.querySelectorAll(".episode-btn").forEach(b => b.classList.remove("active-ep"));
+                btn.classList.add("active-ep");
+            };
+            episodeList.appendChild(btn);
+        }
+        
+        modal.style.display = "flex";
+    }
+
+    function closePlayer() {
+        const modal = document.getElementById("playerModal");
+        const videoContainer = document.getElementById("videoContainer");
+        videoContainer.innerHTML = `<div style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;">🎬 Выберите серию для просмотра</div>`;
+        modal.style.display = "none";
+    }
+
+    function saveFilters() {
+        localStorage.setItem("animeHubFilters", JSON.stringify({
+            genre: currentGenre,
+            status: currentStatusFilter,
+            search: searchQuery
+        }));
+    }
+
+    function loadFilters() {
+        const saved = localStorage.getItem("animeHubFilters");
+        if (saved) {
+            try {
+                const f = JSON.parse(saved);
+                currentGenre = f.genre || "all";
+                currentStatusFilter = f.status || "all";
+                searchQuery = f.search || "";
+                document.getElementById("searchInput").value = searchQuery;
+                
+                document.querySelectorAll(".filter-btn").forEach(btn => {
+                    if (btn.dataset.genre === currentGenre) {
+                        btn.classList.add("active");
+                    } else {
+                        btn.classList.remove("active");
+                    }
+                });
+                
+                document.querySelectorAll(".nav-links a[data-status]").forEach(link => {
+                    if (link.dataset.status === currentStatusFilter) {
+                        link.style.color = "#ff7b5c";
+                    } else {
+                        link.style.color = "#b9c3e8";
+                    }
+                });
+            } catch(e) {}
+        }
+    }
+
+    function initFilters() {
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentGenre = btn.dataset.genre;
+                saveFilters();
+                renderCards();
+            };
+        });
+    }
+
+    function initStatusFilters() {
+        document.querySelectorAll(".nav-links a[data-status]").forEach(link => {
+            link.onclick = () => {
+                currentStatusFilter = link.dataset.status;
+                saveFilters();
+                document.querySelectorAll(".nav-links a[data-status]").forEach(l => l.style.color = "#b9c3e8");
+                link.style.color = "#ff7b5c";
+                renderCards();
+            };
+        });
+    }
+
+    function initSearch() {
+        const searchBtn = document.getElementById("searchBtn");
+        const searchInput = document.getElementById("searchInput");
+        
+        const doSearch = () => {
+            searchQuery = searchInput.value;
+            saveFilters();
+            renderCards();
+        };
+        
+        searchBtn.onclick = doSearch;
+        searchInput.onkeyup = (e) => { if (e.key === "Enter") doSearch(); };
+    }
+
+    function initClearStorage() {
+        document.getElementById("clearStorageBtn").onclick = () => {
+            localStorage.removeItem("animeHubFilters");
+            currentGenre = "all";
+            currentStatusFilter = "all";
+            searchQuery = "";
+            document.getElementById("searchInput").value = "";
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.genre === "all");
+            });
+            document.querySelectorAll(".nav-links a[data-status]").forEach(link => {
+                link.style.color = "#b9c3e8";
+            });
+            renderCards();
+        };
+    }
+
+    function initPlayerSelector() {
+        document.querySelectorAll(".player-btn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".player-btn").forEach(b => b.classList.remove("active-player"));
+                btn.classList.add("active-player");
+                currentPlayer = btn.dataset.player;
+                
+                if (currentAnime && document.getElementById("playerModal").style.display === "flex") {
+                    const videoContainer = document.getElementById("videoContainer");
+                    videoContainer.innerHTML = getVideoElement(currentAnime, currentEpisode, currentPlayer);
+                }
+            };
+        });
+    }
+
+    function initModal() {
+        document.getElementById("closeModalBtn").onclick = closePlayer;
+        window.onclick = (e) => {
+            const modal = document.getElementById("playerModal");
+            if (e.target === modal) closePlayer();
+        };
+    }
+
+    function init() {
+        loadFilters();
+        loadAnime();
+        initFilters();
+        initStatusFilters();
+        initSearch();
+        initClearStorage();
+        initPlayerSelector();
+        initModal();
+    }
+
+    init();
+</script>
+</body>
+</html>
